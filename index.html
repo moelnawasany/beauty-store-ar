@@ -492,6 +492,7 @@ function addToCart(id,size,qty,buyNow){
  save();updateCart();
  if(buyNow){go('checkout')}else{toast('اتضاف للسلة 🛒');openCart()}
 }
+function removeItem(i){cart.splice(i,1);save();updateCart()}
 function changeQty(idx,d){cart[idx].qty+=d;if(cart[idx].qty<=0)cart.splice(idx,1);save();updateCart();if($('page-checkout').classList.contains('active'))renderCheckout()}
 function cartTotals(){
  const sub=cart.reduce((s,c)=>s+products.find(p=>p.id===c.id).sizes[c.size].price*c.qty,0);
@@ -525,9 +526,14 @@ function goCheckout(){if(!cart.length){toast('سلتك فارغة');return}close
 function renderCheckout(){
  $('orderSuccess').classList.add('hidden');$('checkoutWrap').classList.remove('hidden');
  const t=cartTotals();
- $('summaryItems').innerHTML=cart.length?cart.map(c=>{const p=products.find(x=>x.id===c.id);return `
+ $('summaryItems').innerHTML=cart.length?cart.map((c,idx)=>{const p=products.find(x=>x.id===c.id);return `
   <div class="flex gap-3 items-center"><img src="${p.img}" class="w-14 h-14 rounded-2xl object-cover">
-   <div class="flex-1"><b>${p.name}</b><div class="text-sm text-stone-500">${p.sizes[c.size].label} × ${c.qty}</div></div>
+   <div class="flex-1 min-w-0"><b>${p.name}</b><div class="text-sm text-stone-500">${p.sizes[c.size].label}</div>
+   <div class="flex items-center gap-2 mt-1">
+    <button type="button" onclick="changeQty(${idx},1);renderCheckout()" class="w-7 h-7 bg-rose-50 rounded-full font-bold">+</button><span class="font-bold">${c.qty}</span>
+    <button type="button" onclick="changeQty(${idx},-1);renderCheckout()" class="w-7 h-7 bg-rose-50 rounded-full font-bold">−</button>
+    <button type="button" onclick="removeItem(${idx});renderCheckout()" class="text-red-500 text-sm font-bold mr-1">حذف</button>
+   </div></div>
    <b>${money(p.sizes[c.size].price*c.qty)}</b></div>`}).join('')
   :'<p class="text-stone-500">سلتك فارغة — <button class="text-[#9d4e5a] font-bold" onclick="go(\'shop\')">تصفحي المنتجات</button></p>';
  $('sumSub').textContent=money(t.sub);
