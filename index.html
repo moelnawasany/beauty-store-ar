@@ -1,0 +1,594 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جمالك — متجر العناية والتجميل</title>
+<script src="lib/tailwind.js"></script>
+<link rel="stylesheet" href="lib/swiper.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'IBM Plex Sans Arabic',sans-serif;background:#fdf8f4;color:#3a272b}
+.card img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card:hover img{transform:scale(1.06)}
+.drawer{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.page{display:none}.page.active{display:block}
+.navbtn.active{color:#9d4e5a}
+input,select,textarea{outline:none}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px #fecdd3}
+.sizebtn.active{background:#9d4e5a;color:#fff;border-color:#9d4e5a}
+.catbtn.active{background:#9d4e5a;color:#fff}
+#toast{transition:all .4s cubic-bezier(.2,.8,.2,1)}
+</style>
+</head>
+<body class="pb-24 md:pb-0">
+<div class="bg-[#9d4e5a] text-white text-center text-sm font-bold py-2.5">خصم 20% على أول طلب بكود: جمالك20</div>
+<header class="sticky top-0 z-40 bg-[#fdf8f4]/90 backdrop-blur border-b border-rose-100">
+ <div class="max-w-6xl mx-auto flex items-center justify-between px-4 py-3 gap-3">
+  <button onclick="go('home')" class="text-2xl font-bold text-[#9d4e5a]">جمالك</button>
+  <nav class="hidden lg:flex gap-6 font-bold text-sm">
+   <button onclick="go('home')">الرئيسية</button>
+   <button onclick="go('shop')">كل المنتجات</button>
+   <button onclick="go('offers')">العروض</button>
+   <button onclick="go('favorites')">المفضلة</button>
+   <button onclick="go('account')">حسابي</button>
+  </nav>
+  <input id="search" placeholder="ابحثي عن سيروم، كريم، زيت شعر..." class="hidden md:block flex-1 max-w-xs bg-white border border-rose-100 rounded-full px-5 py-2.5">
+  <div class="flex items-center gap-4 text-xl">
+   <button onclick="go('favorites')" title="المفضلة" class="relative">♡<span id="favCount" class="absolute -top-2 -left-2 bg-[#9d4e5a] text-white text-xs rounded-full w-5 h-5 grid place-items-center hidden">0</span></button>
+   <button onclick="go('account')" title="حسابي">◉</button>
+   <button id="cartBtn" class="relative" title="السلة">🛒<span id="cartCount" class="absolute -top-2 -left-2 bg-[#9d4e5a] text-white text-xs rounded-full w-5 h-5 grid place-items-center">0</span></button>
+  </div>
+ </div>
+ <div class="md:hidden px-4 pb-3"><input id="searchM" placeholder="ابحثي عن منتج..." class="w-full bg-white border border-rose-100 rounded-full px-5 py-2.5"></div>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<div id="page-home" class="page">
+<section class="max-w-6xl mx-auto px-4 mt-5">
+ <div dir="ltr" class="swiper heroSwiper rounded-[2rem] overflow-hidden">
+  <div class="swiper-wrapper">
+   <div class="swiper-slide relative"><img src="serum.jpg" class="w-full h-[380px] md:h-[460px] object-cover"><div class="absolute inset-0 bg-gradient-to-l from-black/55 to-transparent flex flex-col justify-center px-7 text-white"><h1 class="text-3xl md:text-5xl font-bold leading-snug">جمالك يبدأ<br>من العناية الصح</h1><p class="mt-3 text-rose-50">تركيبات مدروسة لبشرة أنقى وشعر أقوى</p><button onclick="go('shop')" class="mt-5 bg-white text-[#9d4e5a] font-bold px-7 py-3 rounded-full w-fit">تسوقي الآن</button></div></div>
+   <div class="swiper-slide relative"><img src="perfume.jpg" class="w-full h-[380px] md:h-[460px] object-cover"><div class="absolute inset-0 bg-gradient-to-l from-black/55 to-transparent flex flex-col justify-center px-7 text-white"><h2 class="text-3xl md:text-5xl font-bold leading-snug">عطور تليق<br>بحضورك</h2><p class="mt-3">ثبات يدوم وإحساس بالفخامة طوال اليوم</p><button onclick="goShop('perfume')" class="mt-5 bg-white text-[#9d4e5a] font-bold px-7 py-3 rounded-full w-fit">اكتشفي العطور</button></div></div>
+  </div><div class="swiper-pagination"></div>
+ </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 mt-8">
+ <div id="cats" class="flex gap-3 overflow-x-auto pb-1"></div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 mt-8">
+ <div class="flex justify-between items-center"><h2 class="text-2xl font-bold">الأكثر مبيعاً</h2><button onclick="go('shop')" class="text-[#9d4e5a] font-bold">عرض الكل</button></div>
+ <div id="grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5"></div>
+ <p id="empty" class="hidden text-center py-10 text-stone-500">لا توجد منتجات مطابقة لبحثك</p>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 mt-12 reveal">
+ <div class="bg-[#3a272b] text-[#fdf8f4] rounded-[2rem] p-7 md:p-10">
+  <h2 class="text-2xl md:text-3xl font-bold">روتينك اليومي في ثلاث خطوات</h2>
+  <p class="text-rose-100 mt-2">عناية بسيطة وثابتة تصنع فرقاً حقيقياً مع الوقت — اضغطي على أي خطوة لعرض منتجها</p>
+  <div class="grid md:grid-cols-3 gap-4 mt-6">
+   <button onclick="openProduct(5)" class="bg-white/10 rounded-3xl p-5 text-right hover:bg-white/20 transition"><div class="text-3xl font-bold text-rose-200">1</div><h3 class="font-bold mt-2">نظّفي بلطف</h3><p class="text-sm text-rose-100 mt-1">غسول مناسب لنوع بشرتك صباحاً ومساءً</p></button>
+   <button onclick="openProduct(1)" class="bg-white/10 rounded-3xl p-5 text-right hover:bg-white/20 transition"><div class="text-3xl font-bold text-rose-200">2</div><h3 class="font-bold mt-2">عالجي بتركيز</h3><p class="text-sm text-rose-100 mt-1">سيروم يستهدف احتياج بشرتك الأساسي</p></button>
+   <button onclick="openProduct(3)" class="bg-white/10 rounded-3xl p-5 text-right hover:bg-white/20 transition"><div class="text-3xl font-bold text-rose-200">3</div><h3 class="font-bold mt-2">رطّبي واحمي</h3><p class="text-sm text-rose-100 mt-1">كريم مرطب يحبس الترطيب ويحمي الحاجز</p></button>
+  </div>
+ </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 reveal">
+ <button onclick="goInfo('shipping')" class="bg-white rounded-3xl p-5 text-center"><div class="text-3xl">🚚</div><b class="block mt-2">توصيل سريع</b><span class="text-sm text-stone-500">لجميع المحافظات</span></button>
+ <button onclick="goInfo('shipping')" class="bg-white rounded-3xl p-5 text-center"><div class="text-3xl">💵</div><b class="block mt-2">دفع عند الاستلام</b><span class="text-sm text-stone-500">بدون دفع مقدم</span></button>
+ <button onclick="goInfo('returns')" class="bg-white rounded-3xl p-5 text-center"><div class="text-3xl">↩️</div><b class="block mt-2">استبدال سهل</b><span class="text-sm text-stone-500">خلال 14 يوماً</span></button>
+ <button onclick="goInfo('faq')" class="bg-white rounded-3xl p-5 text-center"><div class="text-3xl">🌿</div><b class="block mt-2">مكونات مدروسة</b><span class="text-sm text-stone-500">تركيبات آمنة وفعالة</span></button>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 mt-12 reveal">
+ <h2 class="text-2xl font-bold">قالوا عن تجربتهم</h2>
+ <div class="grid md:grid-cols-3 gap-4 mt-5">
+  <div class="bg-white rounded-3xl p-6">⭐⭐⭐⭐⭐<p class="mt-3">بشرتي اتغيرت في أسبوعين، والطلب وصل بسرعة والتغليف شيك جداً</p><b class="block mt-3">سارة م.</b></div>
+  <div class="bg-white rounded-3xl p-6">⭐⭐⭐⭐⭐<p class="mt-3">زيت الأرجان رجّع لشعري لمعانه من أول استخدام، بقى أساسي في روتيني</p><b class="block mt-3">نورهان ع.</b></div>
+  <div class="bg-white rounded-3xl p-6">⭐⭐⭐⭐⭐<p class="mt-3">خدمة عملاء محترمة وساعدوني أختار الروتين المناسب لنوع بشرتي</p><b class="block mt-3">منى خ.</b></div>
+ </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 mt-12 reveal">
+ <div class="bg-gradient-to-l from-[#f7d9d4] to-[#eebdaf] rounded-[2rem] p-7 md:p-10 text-center">
+  <h2 class="text-2xl font-bold">انضمي لنادي جمالك</h2>
+  <p class="mt-2">عروض خاصة ونصائح عناية تصلك أولاً بأول</p>
+  <form id="news" class="mt-5 flex max-w-md mx-auto bg-white rounded-full p-1.5">
+   <input required type="email" placeholder="بريدك الإلكتروني" class="flex-1 px-4 bg-transparent min-w-0">
+   <button class="bg-[#9d4e5a] text-white font-bold px-6 py-2.5 rounded-full">اشتركي</button>
+  </form>
+ </div>
+</section>
+</div>
+
+<!-- ============ SHOP ============ -->
+<div id="page-shop" class="page">
+<section class="max-w-6xl mx-auto px-4 mt-8">
+ <h2 class="text-3xl font-bold">كل المنتجات</h2>
+ <div class="flex flex-wrap items-center gap-3 mt-5">
+  <div id="shopCats" class="flex gap-2 flex-wrap"></div>
+  <select id="sortSel" class="mr-auto bg-white border border-rose-100 rounded-full px-4 py-2.5 font-bold text-sm">
+   <option value="featured">الأكثر مبيعاً</option>
+   <option value="priceAsc">السعر: من الأقل</option>
+   <option value="priceDesc">السعر: من الأعلى</option>
+   <option value="rate">الأعلى تقييماً</option>
+  </select>
+ </div>
+ <div id="shopGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6"></div>
+ <p id="shopEmpty" class="hidden text-center py-14 text-stone-500">لا توجد منتجات مطابقة</p>
+</section>
+</div>
+
+<!-- ============ OFFERS ============ -->
+<div id="page-offers" class="page">
+<section class="max-w-6xl mx-auto px-4 mt-8">
+ <h2 class="text-3xl font-bold">العروض والخصومات ✦</h2>
+ <p class="text-stone-500 mt-2">منتجات بأسعار مخفضة لفترة محدودة</p>
+ <div id="offersGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6"></div>
+</section>
+</div>
+
+<!-- ============ PRODUCT ============ -->
+<div id="page-product" class="page">
+<section class="max-w-6xl mx-auto px-4 mt-6">
+ <button onclick="history.back()" class="font-bold text-[#9d4e5a]">→ رجوع</button>
+ <div id="productDetail" class="mt-4"></div>
+ <h3 class="text-2xl font-bold mt-12">منتجات مشابهة</h3>
+ <div id="similarGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5"></div>
+</section>
+</div>
+
+<!-- ============ FAVORITES ============ -->
+<div id="page-favorites" class="page">
+<section class="max-w-6xl mx-auto px-4 mt-8">
+ <h2 class="text-3xl font-bold">المفضلة ♡</h2>
+ <div id="favGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6"></div>
+ <div id="favEmpty" class="hidden text-center py-16">
+  <div class="text-6xl">♡</div>
+  <p class="text-stone-500 mt-4">لسه ما ضفتيش حاجة للمفضلة</p>
+  <button onclick="go('shop')" class="mt-5 bg-[#9d4e5a] text-white font-bold px-8 py-3 rounded-full">تصفحي المنتجات</button>
+ </div>
+</section>
+</div>
+
+<!-- ============ CHECKOUT ============ -->
+<div id="page-checkout" class="page">
+<section class="max-w-6xl mx-auto px-4 mt-8">
+ <h2 class="text-3xl font-bold">إتمام الطلب</h2>
+ <div id="checkoutWrap" class="grid md:grid-cols-5 gap-6 mt-6 items-start">
+  <form id="checkoutForm" class="md:col-span-3 bg-white rounded-3xl p-6 space-y-4">
+   <h3 class="font-bold text-lg">بيانات التوصيل</h3>
+   <input id="coName" required placeholder="الاسم بالكامل" class="w-full border border-rose-100 rounded-2xl px-4 py-3">
+   <input id="coPhone" required placeholder="رقم الموبايل (01xxxxxxxxx)" pattern="01[0-9]{9}" title="رقم موبايل مصري صحيح من 11 رقم يبدأ بـ01" class="w-full border border-rose-100 rounded-2xl px-4 py-3">
+   <select id="coGov" required class="w-full border border-rose-100 rounded-2xl px-4 py-3 bg-white">
+    <option value="">المحافظة</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>الغربية</option><option>الشرقية</option><option>أخرى</option>
+   </select>
+   <input id="coAddress" required placeholder="العنوان بالتفصيل" class="w-full border border-rose-100 rounded-2xl px-4 py-3">
+   <textarea id="coNotes" placeholder="ملاحظات على الطلب (اختياري)" class="w-full border border-rose-100 rounded-2xl px-4 py-3"></textarea>
+   <h3 class="font-bold text-lg pt-2">طريقة الدفع</h3>
+   <label class="flex items-center gap-3 border border-rose-100 rounded-2xl px-4 py-3 cursor-pointer"><input type="radio" name="pay" value="cod" checked class="accent-[#9d4e5a]"> الدفع عند الاستلام 💵</label>
+   <label class="flex items-center gap-3 border border-rose-100 rounded-2xl px-4 py-3 cursor-pointer"><input type="radio" name="pay" value="card" class="accent-[#9d4e5a]"> بطاقة بنكية عند الاستلام</label>
+   <button class="w-full bg-[#9d4e5a] text-white font-bold py-4 rounded-2xl text-lg active:scale-[.98] transition">تأكيد الطلب</button>
+  </form>
+  <div class="md:col-span-2 bg-white rounded-3xl p-6">
+   <h3 class="font-bold text-lg">ملخص الطلب</h3>
+   <div id="summaryItems" class="space-y-4 mt-4"></div>
+   <div class="border-t mt-5 pt-4 space-y-2 text-sm">
+    <div class="flex justify-between"><span>المجموع الفرعي</span><b id="sumSub">0 ج.م</b></div>
+    <div class="flex justify-between"><span>الشحن</span><b id="sumShip">0 ج.م</b></div>
+    <div class="flex justify-between text-lg font-bold"><span>الإجمالي</span><span id="sumTotal" class="text-[#9d4e5a]">0 ج.م</span></div>
+    <p class="text-stone-500">شحن مجاني للطلبات فوق 500 ج.م</p>
+   </div>
+  </div>
+ </div>
+ <div id="orderSuccess" class="hidden text-center py-16 bg-white rounded-3xl mt-6 px-6">
+  <div class="text-7xl">🎉</div>
+  <h3 class="text-3xl font-bold mt-4">تم استلام طلبك بنجاح</h3>
+  <p class="text-stone-500 mt-3">رقم الطلب: <b id="orderNo" class="text-[#9d4e5a]"></b></p>
+  <p class="text-stone-500 mt-1">هنتصل بيكي للتأكيد، والتوصيل خلال 2–4 أيام عمل</p>
+  <button onclick="go('shop')" class="mt-7 bg-[#9d4e5a] text-white font-bold px-9 py-3.5 rounded-full">كمّلي التسوق</button>
+ </div>
+</section>
+</div>
+
+<!-- ============ ACCOUNT ============ -->
+<div id="page-account" class="page">
+<section class="max-w-md mx-auto px-4 mt-10">
+ <div id="accountGuest">
+  <h2 class="text-3xl font-bold text-center">حسابي</h2>
+  <div class="flex bg-white rounded-full p-1.5 mt-6">
+   <button id="tabLogin" onclick="authTab('login')" class="flex-1 py-2.5 rounded-full font-bold bg-[#9d4e5a] text-white">تسجيل الدخول</button>
+   <button id="tabRegister" onclick="authTab('register')" class="flex-1 py-2.5 rounded-full font-bold">حساب جديد</button>
+  </div>
+  <form id="authForm" class="bg-white rounded-3xl p-6 mt-5 space-y-4">
+   <input id="authName" placeholder="الاسم" class="w-full border border-rose-100 rounded-2xl px-4 py-3 hidden">
+   <input id="authEmail" required type="email" placeholder="البريد الإلكتروني" class="w-full border border-rose-100 rounded-2xl px-4 py-3">
+   <input id="authPass" required type="password" minlength="6" placeholder="كلمة المرور (6 أحرف على الأقل)" class="w-full border border-rose-100 rounded-2xl px-4 py-3">
+   <button id="authSubmit" class="w-full bg-[#9d4e5a] text-white font-bold py-3.5 rounded-2xl">دخول</button>
+  </form>
+ </div>
+ <div id="accountUser" class="hidden">
+  <div class="bg-white rounded-3xl p-7 text-center">
+   <div class="text-6xl">🌸</div>
+   <h2 id="userHello" class="text-2xl font-bold mt-3"></h2>
+   <p id="userEmail" class="text-stone-500 mt-1"></p>
+   <div class="grid grid-cols-2 gap-3 mt-6">
+    <button onclick="go('favorites')" class="bg-rose-50 rounded-2xl py-4 font-bold">♡ المفضلة</button>
+    <button onclick="openCart()" class="bg-rose-50 rounded-2xl py-4 font-bold">🛒 السلة</button>
+   </div>
+   <button onclick="logout()" class="mt-6 text-[#9d4e5a] font-bold">تسجيل الخروج</button>
+  </div>
+  <h3 class="text-xl font-bold mt-8">طلباتي</h3>
+  <div id="myOrders" class="space-y-3 mt-4"></div>
+ </div>
+</section>
+</div>
+
+<!-- ============ INFO ============ -->
+<div id="page-info" class="page">
+<section class="max-w-3xl mx-auto px-4 mt-8">
+ <button onclick="history.back()" class="font-bold text-[#9d4e5a]">→ رجوع</button>
+ <div id="infoContent" class="bg-white rounded-3xl p-7 mt-4 leading-loose"></div>
+</section>
+</div>
+</main>
+
+<footer class="bg-[#3a272b] text-rose-50 mt-14">
+ <div class="max-w-6xl mx-auto px-4 py-12 grid md:grid-cols-4 gap-8">
+  <div><button onclick="go('home')" class="text-2xl font-bold">جمالك</button><p class="text-sm text-rose-200 mt-3">متجر عربي للعناية والتجميل بتركيبات مدروسة وتجربة شراء سهلة من الموبايل</p></div>
+  <div><b>تسوقي</b><ul class="mt-3 space-y-2 text-rose-200 text-sm">
+   <li><button onclick="goShop('skin')">العناية بالبشرة</button></li>
+   <li><button onclick="goShop('hair')">الشعر</button></li>
+   <li><button onclick="goShop('perfume')">العطور</button></li>
+   <li><button onclick="go('offers')">العروض</button></li></ul></div>
+  <div><b>خدمة العملاء</b><ul class="mt-3 space-y-2 text-rose-200 text-sm">
+   <li><button onclick="goInfo('shipping')">الشحن والتوصيل</button></li>
+   <li><button onclick="goInfo('returns')">الاستبدال والاسترجاع</button></li>
+   <li><button onclick="goInfo('faq')">الأسئلة الشائعة</button></li>
+   <li><button onclick="goInfo('contact')">تواصلي معنا</button></li></ul></div>
+  <div><b>حسابي</b><ul class="mt-3 space-y-2 text-rose-200 text-sm">
+   <li><button onclick="go('account')">تسجيل الدخول</button></li>
+   <li><button onclick="go('favorites')">المفضلة</button></li>
+   <li><button onclick="openCart()">سلة التسوق</button></li></ul></div>
+ </div>
+ <div class="text-center text-sm text-rose-300 pb-6">© 2026 جمالك — جميع الحقوق محفوظة</div>
+</footer>
+
+<nav class="md:hidden fixed bottom-3 left-4 right-4 z-40 bg-white/95 backdrop-blur rounded-full shadow-xl flex justify-around py-3.5 font-bold text-sm">
+ <button class="navbtn" data-nav="home" onclick="go('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 2px"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>الرئيسية</button>
+ <button class="navbtn" data-nav="shop" onclick="go('shop')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 2px"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>المنتجات</button>
+ <button class="navbtn" data-nav="offers" onclick="go('offers')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 2px"><path d="M20.6 13.4 11 3H4v7l9.6 10.4a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8Z"/><circle cx="8" cy="7" r="1.4"/></svg>العروض</button>
+ <button class="navbtn" data-nav="account" onclick="go('account')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 2px"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>حسابي</button>
+</nav>
+
+<div id="toast" class="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 z-[60] bg-[#3a272b] text-white font-bold px-6 py-3.5 rounded-full shadow-2xl pointer-events-none whitespace-nowrap"></div>
+
+<div id="overlay" class="fixed inset-0 bg-black/40 z-50 hidden"></div>
+<aside id="drawer" class="drawer fixed top-0 left-0 h-full w-[86%] max-w-sm bg-white z-50 -translate-x-full flex flex-col">
+ <div class="flex justify-between items-center p-5 border-b"><b class="text-lg">سلة التسوق</b><button id="closeCart" class="text-2xl">×</button></div>
+ <div id="cartItems" class="flex-1 overflow-auto p-5 space-y-4"></div>
+ <div class="p-5 border-t"><div class="flex justify-between font-bold text-lg"><span>الإجمالي</span><span id="cartTotal">0 ج.م</span></div>
+ <button onclick="goCheckout()" class="w-full bg-[#9d4e5a] text-white font-bold py-3.5 rounded-2xl mt-4">إتمام الطلب</button>
+ <button onclick="closeCart();go('shop')" class="w-full font-bold py-3 mt-1 text-[#9d4e5a]">متابعة التسوق</button></div>
+</aside>
+
+<script src="lib/swiper.js"></script>
+<script src="lib/gsap.js"></script>
+<script src="lib/ScrollTrigger.js"></script>
+<script>
+const CATS={all:'الكل',skin:'العناية بالبشرة',hair:'الشعر',perfume:'العطور'};
+const products=[
+ {id:1,name:'سيروم فيتامين C',desc:'لإشراقة وتوحيد لون البشرة',price:349,oldPrice:449,rate:4.9,reviews:212,img:'serum.jpg',cat:'skin',badge:'الأكثر مبيعاً',
+  long:'سيروم مركز بفيتامين C النقي يعيد لبشرتك إشراقتها الطبيعية ويوحد لونها مع الاستخدام المنتظم. قوام خفيف سريع الامتصاص مناسب لكل أنواع البشرة، ويُستخدم صباحاً قبل المرطب وواقي الشمس.',
+  ingredients:['فيتامين C نقي 15%','حمض الهيالورونيك','فيتامين E','مستخلص الصبار'],
+  benefits:['إشراقة وتوهج واضح','توحيد لون البشرة','تقليل مظهر البقع الداكنة','ترطيب خفيف بدون دهنية'],
+  sizes:[{label:'30 مل',price:349},{label:'50 مل',price:499}]},
+ {id:2,name:'زيت أرجان للشعر',desc:'ترطيب ولمعان فوري',price:279,oldPrice:0,rate:4.8,reviews:164,img:'argan.jpg',cat:'hair',badge:'جديد',
+  long:'زيت أرجان مغربي أصلي يغذي الشعر من الجذور حتى الأطراف، يقلل الهيشان والتقصف ويمنح لمعاناً طبيعياً من أول استخدام. قطرات قليلة على شعر رطب أو جاف تكفي.',
+  ingredients:['زيت أرجان مغربي 100%','فيتامين E','أحماض دهنية أساسية'],
+  benefits:['لمعان فوري','تقليل الهيشان','تغذية وإصلاح التقصف','حماية من حرارة التصفيف'],
+  sizes:[{label:'50 مل',price:279},{label:'100 مل',price:449}]},
+ {id:3,name:'كريم مرطب عميق',desc:'ترطيب يدوم 48 ساعة',price:229,oldPrice:299,rate:4.9,reviews:301,img:'cream.jpg',cat:'skin',badge:'',
+  long:'كريم مرطب غني بالسيراميد يحبس الترطيب داخل البشرة حتى 48 ساعة ويقوي حاجزها الطبيعي. مناسب للبشرة الجافة والحساسة، ويُستخدم صباحاً ومساءً كآخر خطوة في الروتين.',
+  ingredients:['سيراميد NP','حمض الهيالورونيك','زبدة الشيا','بانثينول'],
+  benefits:['ترطيب عميق 48 ساعة','تقوية حاجز البشرة','تهدئة الاحمرار','ملمس ناعم غير دهني'],
+  sizes:[{label:'50 مل',price:229},{label:'100 مل',price:379}]},
+ {id:4,name:'ماسك طين وردي',desc:'تنقية وتصغير للمسام',price:199,oldPrice:0,rate:4.7,reviews:98,img:'mask.jpg',cat:'skin',badge:'',
+  long:'ماسك طين وردي لطيف ينقي المسام ويمتص الدهون الزائدة دون أن يجفف البشرة. يُترك 10 دقائق مرتين أسبوعياً لنتيجة بشرة أنقى وأكثر نعومة.',
+  ingredients:['طين وردي طبيعي','ماء الورد','نياسيناميد'],
+  benefits:['تنقية عميقة للمسام','امتصاص الدهون الزائدة','نعومة فورية','توحيد ملمس البشرة'],
+  sizes:[{label:'75 مل',price:199},{label:'150 مل',price:329}]},
+ {id:5,name:'غسول رغوي لطيف',desc:'تنظيف عميق بدون جفاف',price:179,oldPrice:229,rate:4.8,reviews:187,img:'cleanser.jpg',cat:'skin',badge:'',
+  long:'غسول رغوي بدرجة حموضة متوازنة ينظف البشرة بعمق ويزيل الشوائب والمكياج الخفيف دون أن يترك إحساساً بالشد أو الجفاف. مناسب للاستخدام اليومي صباحاً ومساءً.',
+  ingredients:['أحماض أمينية منظفة','ألوفيرا','جلسرين نباتي'],
+  benefits:['تنظيف عميق ولطيف','بدون جفاف أو شد','مناسب للبشرة الحساسة','درجة حموضة متوازنة'],
+  sizes:[{label:'150 مل',price:179},{label:'250 مل',price:259}]},
+ {id:6,name:'عطر العنبر الفاخر',desc:'ثبات يدوم طوال اليوم',price:649,oldPrice:799,rate:5.0,reviews:76,img:'perfume.jpg',cat:'perfume',badge:'إصدار خاص',
+  long:'عطر شرقي فاخر يمزج العنبر الدافئ مع العود والفانيليا في تركيبة ثابتة تدوم طوال اليوم. زجاجة أنيقة تليق بالإهداء، ورشة واحدة تكفي لحضور لا يُنسى.',
+  ingredients:['عنبر','عود','فانيليا مدغشقر','مسك أبيض'],
+  benefits:['ثبات يدوم طوال اليوم','فوحان راقٍ غير مزعج','مناسب للمناسبات','زجاجة فاخرة للإهداء'],
+  sizes:[{label:'50 مل',price:649},{label:'100 مل',price:949}]},
+];
+const REVIEW_POOL=[
+ {name:'سارة م.',stars:5,text:'النتيجة ظهرت أسرع مما توقعت، والتغليف شيك جداً'},
+ {name:'نورهان ع.',stars:5,text:'بقى أساسي في روتيني اليومي، أنصح بيه جداً'},
+ {name:'منى خ.',stars:4,text:'جودة ممتازة والسعر مناسب مقارنة بالنتيجة'},
+ {name:'هبة أ.',stars:5,text:'طلبته مرة وكررت الطلب، خدمة العملاء محترمة'},
+];
+const INFO={
+ shipping:{title:'الشحن والتوصيل',body:'<p>نوصل لجميع محافظات مصر خلال 2–4 أيام عمل من تأكيد الطلب.</p><p class="mt-3">رسوم الشحن 60 ج.م، ومجاني تماماً للطلبات فوق 500 ج.م.</p><p class="mt-3">الدفع متاح عند الاستلام نقداً أو بالبطاقة البنكية، وهنتصل بيكي قبل الشحن لتأكيد الطلب والعنوان.</p>'},
+ returns:{title:'الاستبدال والاسترجاع',body:'<p>يمكنك الاستبدال أو الاسترجاع خلال 14 يوماً من الاستلام بشرط أن يكون المنتج بحالته الأصلية ومغلقاً.</p><p class="mt-3">لو وصلك منتج تالف أو مختلف عن طلبك، الاستبدال والشحن علينا بالكامل.</p><p class="mt-3">للاستبدال تواصلي معنا من صفحة «تواصلي معنا» وسنرتب الاستلام من باب البيت.</p>'},
+ faq:{title:'الأسئلة الشائعة',body:'<p><b>إزاي أختار الروتين المناسب لبشرتي؟</b><br>ابدئي بالغسول ثم السيروم ثم المرطب، ولو محتارة تواصلي معنا وهنساعدك تختاري حسب نوع بشرتك.</p><p class="mt-3"><b>هل المنتجات أصلية؟</b><br>أيوه، كل منتجاتنا أصلية ومختومة وبتاريخ صلاحية واضح.</p><p class="mt-3"><b>إمتى أشوف نتيجة؟</b><br>أغلب العميلات بيلاحظوا فرقاً خلال أسبوعين لشهر من الاستخدام المنتظم.</p>'},
+ contact:{title:'تواصلي معنا',body:'<p>يسعدنا نساعدك في اختيار المنتج المناسب أو متابعة طلبك.</p><p class="mt-3">واتساب: 01000000000<br>البريد: hello@gamalak.example<br>مواعيد العمل: يومياً من 10 صباحاً حتى 10 مساءً</p>'},
+};
+
+/* ---------- state ---------- */
+let cart=JSON.parse(localStorage.getItem('gamalak_cart')||'[]');       // [{id,size,qty}]
+let favorites=new Set(JSON.parse(localStorage.getItem('gamalak_fav')||'[]'));
+let user=JSON.parse(localStorage.getItem('gamalak_user')||'null');
+let orders=JSON.parse(localStorage.getItem('gamalak_orders')||'[]');
+let activeCat='all',query='',sortBy='featured',authMode='login';
+let currentProduct=null,selSize=0,selQty=1;
+const $=id=>document.getElementById(id);
+const money=n=>n.toLocaleString('ar-EG')+' ج.م';
+function save(){localStorage.setItem('gamalak_cart',JSON.stringify(cart));localStorage.setItem('gamalak_fav',JSON.stringify([...favorites]));localStorage.setItem('gamalak_orders',JSON.stringify(orders));if(user)localStorage.setItem('gamalak_user',JSON.stringify(user));else localStorage.removeItem('gamalak_user')}
+let toastTimer;
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.transform='translate(-50%,0)';t.style.opacity='1';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.transform='translate(-50%,6rem)';t.style.opacity='0'},2400)}
+
+/* ---------- routing ---------- */
+function go(page){location.hash='#/'+page}
+function goShop(cat){activeCat=cat;go('shop')}
+function goInfo(key){location.hash='#/info/'+key}
+function openProduct(id){location.hash='#/product/'+id}
+function showPage(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $('page-'+page).classList.add('active');
+ document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.nav===page));
+ window.scrollTo({top:0});
+}
+function route(){
+ const h=(location.hash||'#/home').replace('#/','').split('/');
+ const page=h[0]||'home';
+ if(page==='product'){renderProduct(+h[1]);showPage('product')}
+ else if(page==='info'){renderInfo(h[1]);showPage('info')}
+ else if(page==='shop'){renderShop();showPage('shop')}
+ else if(page==='offers'){renderOffers();showPage('offers')}
+ else if(page==='favorites'){renderFavorites();showPage('favorites')}
+ else if(page==='checkout'){renderCheckout();showPage('checkout')}
+ else if(page==='account'){renderAccount();showPage('account')}
+ else{renderHome();showPage('home')}
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- cards ---------- */
+function cardHTML(p){
+ const fav=favorites.has(p.id);
+ const off=p.oldPrice?Math.round((1-p.price/p.oldPrice)*100):0;
+ return `<article class="card bg-white rounded-3xl p-3 shadow-sm cursor-pointer" onclick="openProduct(${p.id})">
+  <div class="relative overflow-hidden rounded-2xl"><img src="${p.img}" alt="${p.name}" class="w-full h-44 md:h-56 object-cover">
+  ${p.badge?`<span class="absolute top-2.5 right-2.5 bg-white text-[#9d4e5a] text-xs font-bold px-3 py-1 rounded-full">${p.badge}</span>`:''}
+  ${off?`<span class="absolute bottom-2.5 right-2.5 bg-[#9d4e5a] text-white text-xs font-bold px-2.5 py-1 rounded-full">خصم ${off}%</span>`:''}
+  <button onclick="event.stopPropagation();toggleFav(${p.id})" title="المفضلة" class="absolute top-2.5 left-2.5 w-9 h-9 grid place-items-center bg-white rounded-full text-lg ${fav?'text-[#9d4e5a]':'text-stone-400'}">${fav?'♥':'♡'}</button></div>
+  <h3 class="font-bold mt-3">${p.name}</h3><p class="text-sm text-stone-500">${p.desc}</p>
+  <div class="flex justify-between items-center mt-2">
+   <span><span class="font-bold text-[#9d4e5a]">${money(p.price)}</span>${p.oldPrice?` <s class="text-stone-400 text-sm">${money(p.oldPrice)}</s>`:''}</span>
+   <span class="text-sm">⭐ ${p.rate} (${p.reviews})</span></div>
+  <button onclick="event.stopPropagation();addToCart(${p.id},0,1)" class="w-full bg-[#3a272b] text-white font-bold py-2.5 rounded-xl mt-3 active:scale-95 transition">أضيفي للسلة</button>
+ </article>`;
+}
+function filtered(list){
+ let out=list.filter(p=>(activeCat==='all'||p.cat===activeCat)&&(p.name.includes(query)||p.desc.includes(query)));
+ if(sortBy==='priceAsc')out.sort((a,b)=>a.price-b.price);
+ if(sortBy==='priceDesc')out.sort((a,b)=>b.price-a.price);
+ if(sortBy==='rate')out.sort((a,b)=>b.rate-a.rate);
+ return out;
+}
+function renderCats(elId){
+ $(elId).innerHTML=Object.entries(CATS).map(([k,v])=>
+  `<button data-cat="${k}" onclick="setCat('${k}')" class="catbtn ${activeCat===k?'active':''} bg-white px-6 py-3 rounded-2xl font-bold shrink-0">${v}</button>`).join('');
+}
+function setCat(cat){activeCat=cat;renderHome();renderShop()}
+function renderHome(){
+ renderCats('cats');
+ const list=filtered(products);
+ $('empty').classList.toggle('hidden',list.length>0);
+ $('grid').innerHTML=list.map(cardHTML).join('');
+ if(window.gsap)gsap.fromTo('#grid .card',{opacity:0,y:24},{opacity:1,y:0,duration:.6,stagger:.07,ease:'power2.out'});
+}
+function renderShop(){
+ renderCats('shopCats');$('sortSel').value=sortBy;
+ const list=filtered([...products]);
+ $('shopEmpty').classList.toggle('hidden',list.length>0);
+ $('shopGrid').innerHTML=list.map(cardHTML).join('');
+}
+function renderOffers(){
+ $('offersGrid').innerHTML=products.filter(p=>p.oldPrice).map(cardHTML).join('');
+}
+function renderFavorites(){
+ const list=products.filter(p=>favorites.has(p.id));
+ $('favGrid').innerHTML=list.map(cardHTML).join('');
+ $('favEmpty').classList.toggle('hidden',list.length>0);
+}
+function toggleFav(id){
+ if(favorites.has(id)){favorites.delete(id);toast('اتشال من المفضلة')}
+ else{favorites.add(id);toast('اتضاف للمفضلة ♥')}
+ save();updateBadges();route();
+}
+
+/* ---------- product page ---------- */
+function renderProduct(id){
+ const p=products.find(x=>x.id===id)||products[0];
+ currentProduct=p;selSize=0;selQty=1;
+ const fav=favorites.has(p.id);
+ const reviews=REVIEW_POOL.slice(0,3);
+ $('productDetail').innerHTML=`
+ <div class="grid md:grid-cols-2 gap-7 items-start">
+  <div class="relative overflow-hidden rounded-[2rem]"><img src="${p.img}" alt="${p.name}" class="w-full h-[380px] md:h-[520px] object-cover">
+  ${p.badge?`<span class="absolute top-4 right-4 bg-white text-[#9d4e5a] font-bold px-4 py-1.5 rounded-full">${p.badge}</span>`:''}</div>
+  <div class="bg-white rounded-[2rem] p-6 md:p-8">
+   <span class="text-sm font-bold text-[#9d4e5a]">${CATS[p.cat]}</span>
+   <h2 class="text-3xl font-bold mt-1">${p.name}</h2>
+   <div class="mt-2">⭐ ${p.rate} <span class="text-stone-500">(${p.reviews} تقييم)</span></div>
+   <p class="text-stone-600 leading-loose mt-4">${p.long}</p>
+   <div class="flex items-end gap-3 mt-5">
+     <span id="pdPrice" class="text-3xl font-bold text-[#9d4e5a]">${money(p.sizes[0].price)}</span>
+     ${p.oldPrice?`<s class="text-stone-400 text-lg">${money(p.oldPrice)}</s>`:''}
+   </div>
+   <b class="block mt-6 mb-2">الحجم</b>
+   <div class="flex gap-2">${p.sizes.map((s,i)=>`<button onclick="pickSize(${i})" class="sizebtn ${i===0?'active':''} border border-rose-200 rounded-full px-5 py-2.5 font-bold" data-size="${i}">${s.label} — ${money(s.price)}</button>`).join('')}</div>
+   <b class="block mt-6 mb-2">الكمية</b>
+   <div class="flex items-center gap-3">
+     <button onclick="pickQty(1)" class="w-10 h-10 bg-rose-50 rounded-full font-bold text-lg">+</button>
+     <span id="pdQty" class="font-bold text-lg w-6 text-center">1</span>
+     <button onclick="pickQty(-1)" class="w-10 h-10 bg-rose-50 rounded-full font-bold text-lg">−</button>
+   </div>
+   <div class="flex gap-3 mt-7">
+     <button onclick="addToCart(currentProduct.id,selSize,selQty)" class="flex-1 bg-[#9d4e5a] text-white font-bold py-4 rounded-2xl text-lg active:scale-[.98] transition">أضيفي للسلة</button>
+     <button onclick="toggleFav(${p.id})" title="المفضلة" class="w-14 grid place-items-center border border-rose-200 rounded-2xl text-2xl ${fav?'text-[#9d4e5a]':'text-stone-400'}">${fav?'♥':'♡'}</button>
+   </div>
+   <button onclick="addToCart(currentProduct.id,selSize,selQty,true)" class="w-full bg-[#3a272b] text-white font-bold py-4 rounded-2xl mt-3 active:scale-[.98] transition">اشتري الآن</button>
+   <div class="grid grid-cols-3 gap-2 text-center text-sm mt-6">
+     <div class="bg-rose-50 rounded-2xl py-3">🚚<br>توصيل سريع</div>
+     <div class="bg-rose-50 rounded-2xl py-3">💵<br>دفع عند الاستلام</div>
+     <div class="bg-rose-50 rounded-2xl py-3">↩️<br>استبدال 14 يوم</div>
+   </div>
+  </div>
+ </div>
+ <div class="grid md:grid-cols-2 gap-6 mt-8">
+  <div class="bg-white rounded-3xl p-6"><h3 class="font-bold text-xl">المكونات الفعالة</h3>
+   <ul class="mt-3 space-y-2">${p.ingredients.map(i=>`<li>🌿 ${i}</li>`).join('')}</ul></div>
+  <div class="bg-white rounded-3xl p-6"><h3 class="font-bold text-xl">الفوائد</h3>
+   <ul class="mt-3 space-y-2">${p.benefits.map(b=>`<li>✓ ${b}</li>`).join('')}</ul></div>
+ </div>
+ <div class="bg-white rounded-3xl p-6 mt-6"><h3 class="font-bold text-xl">تقييمات العميلات ⭐ ${p.rate}</h3>
+  <div class="grid md:grid-cols-3 gap-4 mt-4">${reviews.map(r=>`
+   <div class="bg-rose-50/60 rounded-2xl p-5"><div>${'⭐'.repeat(r.stars)}</div>
+   <p class="mt-2">${r.text}</p><b class="block mt-2">${r.name}</b></div>`).join('')}</div></div>`;
+ const similar=products.filter(x=>x.cat===p.cat&&x.id!==p.id);
+ $('similarGrid').innerHTML=(similar.length?similar:products.filter(x=>x.id!==p.id).slice(0,4)).map(cardHTML).join('');
+}
+function pickSize(i){selSize=i;document.querySelectorAll('.sizebtn').forEach(b=>b.classList.toggle('active',+b.dataset.size===i));$('pdPrice').textContent=money(currentProduct.sizes[i].price)}
+function pickQty(d){selQty=Math.max(1,selQty+d);$('pdQty').textContent=selQty}
+
+/* ---------- cart ---------- */
+function addToCart(id,size,qty,buyNow){
+ const item=cart.find(c=>c.id===id&&c.size===size);
+ if(item)item.qty+=qty;else cart.push({id,size,qty});
+ save();updateCart();
+ if(buyNow){go('checkout')}else{toast('اتضاف للسلة 🛒');openCart()}
+}
+function changeQty(idx,d){cart[idx].qty+=d;if(cart[idx].qty<=0)cart.splice(idx,1);save();updateCart();if($('page-checkout').classList.contains('active'))renderCheckout()}
+function cartTotals(){
+ const sub=cart.reduce((s,c)=>s+products.find(p=>p.id===c.id).sizes[c.size].price*c.qty,0);
+ const ship=sub===0?0:(sub>500?0:60);
+ return{sub,ship,total:sub+ship,count:cart.reduce((s,c)=>s+c.qty,0)};
+}
+function updateBadges(){
+ $('cartCount').textContent=cartTotals().count;
+ const fc=$('favCount');fc.textContent=favorites.size;fc.classList.toggle('hidden',favorites.size===0);
+}
+function updateCart(){
+ updateBadges();
+ $('cartItems').innerHTML=cart.length?cart.map((c,idx)=>{const p=products.find(x=>x.id===c.id);return `
+  <div class="flex gap-3 items-center cursor-pointer" onclick="closeCart();openProduct(${p.id})"><img src="${p.img}" class="w-16 h-16 rounded-2xl object-cover">
+   <div class="flex-1"><b>${p.name}</b><div class="text-sm text-stone-500">${p.sizes[c.size].label}</div>
+   <div class="text-[#9d4e5a] font-bold">${money(p.sizes[c.size].price*c.qty)}</div></div>
+   <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+    <button onclick="changeQty(${idx},1)" class="w-7 h-7 bg-rose-50 rounded-full font-bold">+</button><span>${c.qty}</span>
+    <button onclick="changeQty(${idx},-1)" class="w-7 h-7 bg-rose-50 rounded-full font-bold">−</button></div></div>`}).join('')
+  :'<p class="text-center text-stone-500 py-10">سلتك فارغة، ابدئي التسوق</p>';
+ $('cartTotal').textContent=money(cartTotals().sub);
+}
+const drawer=$('drawer'),overlay=$('overlay');
+function openCart(){drawer.classList.remove('-translate-x-full');overlay.classList.remove('hidden')}
+function closeCart(){drawer.classList.add('-translate-x-full');overlay.classList.add('hidden')}
+$('cartBtn').onclick=openCart;$('closeCart').onclick=closeCart;overlay.onclick=closeCart;
+function goCheckout(){if(!cart.length){toast('سلتك فارغة');return}closeCart();go('checkout')}
+
+/* ---------- checkout ---------- */
+function renderCheckout(){
+ $('orderSuccess').classList.add('hidden');$('checkoutWrap').classList.remove('hidden');
+ const t=cartTotals();
+ $('summaryItems').innerHTML=cart.length?cart.map(c=>{const p=products.find(x=>x.id===c.id);return `
+  <div class="flex gap-3 items-center"><img src="${p.img}" class="w-14 h-14 rounded-2xl object-cover">
+   <div class="flex-1"><b>${p.name}</b><div class="text-sm text-stone-500">${p.sizes[c.size].label} × ${c.qty}</div></div>
+   <b>${money(p.sizes[c.size].price*c.qty)}</b></div>`}).join('')
+  :'<p class="text-stone-500">سلتك فارغة — <button class="text-[#9d4e5a] font-bold" onclick="go(\'shop\')">تصفحي المنتجات</button></p>';
+ $('sumSub').textContent=money(t.sub);
+ $('sumShip').textContent=t.ship===0&&t.sub>0?'مجاني':money(t.ship);
+ $('sumTotal').textContent=money(t.total);
+ if(user&&!$('coName').value)$('coName').value=user.name||'';
+}
+$('checkoutForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!cart.length){toast('سلتك فارغة');return}
+ const order={no:'JM-'+Math.floor(100000+Math.random()*900000),total:cartTotals().total,items:cartTotals().count,
+  name:$('coName').value.trim(),phone:$('coPhone').value.trim(),gov:$('coGov').value,
+  pay:document.querySelector('input[name=pay]:checked').value,date:new Date().toLocaleDateString('ar-EG')};
+ orders.unshift(order);cart=[];save();updateCart();
+ $('checkoutWrap').classList.add('hidden');
+ $('orderNo').textContent=order.no;
+ $('orderSuccess').classList.remove('hidden');
+ window.scrollTo({top:0});
+};
+
+/* ---------- account ---------- */
+function authTab(mode){
+ authMode=mode;
+ $('authName').classList.toggle('hidden',mode==='login');
+ $('authName').required=mode==='register';
+ $('authSubmit').textContent=mode==='login'?'دخول':'إنشاء الحساب';
+ $('tabLogin').className='flex-1 py-2.5 rounded-full font-bold '+(mode==='login'?'bg-[#9d4e5a] text-white':'');
+ $('tabRegister').className='flex-1 py-2.5 rounded-full font-bold '+(mode==='register'?'bg-[#9d4e5a] text-white':'');
+}
+$('authForm').onsubmit=e=>{
+ e.preventDefault();
+ const email=$('authEmail').value.trim();
+ const name=authMode==='register'?$('authName').value.trim():email.split('@')[0];
+ user={name,email};save();renderAccount();
+ toast(authMode==='register'?'أهلاً بيكي في جمالك 🌸':'أهلاً بعودتك 🌸');
+};
+function logout(){user=null;save();renderAccount();toast('تم تسجيل الخروج')}
+function renderAccount(){
+ $('accountGuest').classList.toggle('hidden',!!user);
+ $('accountUser').classList.toggle('hidden',!user);
+ if(user){
+  $('userHello').textContent='أهلاً، '+user.name+' 🌸';
+  $('userEmail').textContent=user.email;
+  $('myOrders').innerHTML=orders.length?orders.map(o=>`
+   <div class="bg-white rounded-2xl p-5 flex justify-between items-center">
+    <div><b>طلب ${o.no}</b><div class="text-sm text-stone-500">${o.date} — ${o.items} منتج — ${o.gov}</div></div>
+    <b class="text-[#9d4e5a]">${money(o.total)}</b></div>`).join('')
+   :'<p class="text-stone-500 bg-white rounded-2xl p-5 text-center">لسه ما عملتيش أي طلب</p>';
+ }
+}
+
+/* ---------- info ---------- */
+function renderInfo(key){
+ const info=INFO[key]||INFO.faq;
+ $('infoContent').innerHTML=`<h2 class="text-3xl font-bold mb-4">${info.title}</h2>${info.body}
+  <button onclick="go('shop')" class="mt-7 bg-[#9d4e5a] text-white font-bold px-8 py-3 rounded-full">تصفحي المنتجات</button>`;
+}
+
+/* ---------- search / sort / newsletter ---------- */
+['search','searchM'].forEach(id=>{const el=$(id);if(el)el.oninput=e=>{
+ query=e.target.value.trim();
+ const other=$(id==='search'?'searchM':'search');if(other)other.value=query;
+ if(!$('page-shop').classList.contains('active')&&query)go('shop');else{renderHome();renderShop()}
+}});
+$('sortSel').onchange=e=>{sortBy=e.target.value;renderShop()};
+$('news').onsubmit=e=>{e.preventDefault();e.target.innerHTML='<b class="py-2.5 px-4">أهلاً بيكي في نادي جمالك 🌸</b>';toast('تم الاشتراك في النشرة')};
+
+/* ---------- init ---------- */
+new Swiper('.heroSwiper',{autoplay:{delay:6000},pagination:{el:'.swiper-pagination',clickable:true}});
+if(window.gsap&&window.ScrollTrigger){
+ gsap.registerPlugin(ScrollTrigger);
+ gsap.utils.toArray('.reveal').forEach(el=>gsap.from(el,{opacity:0,y:28,duration:.8,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+}
+updateCart();route();
+</script>
+</body>
+</html>
