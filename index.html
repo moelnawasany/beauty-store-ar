@@ -178,7 +178,10 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px #fecdd3}
    <div id="summaryItems" class="space-y-4 mt-4"></div>
    <div class="border-t mt-5 pt-4 space-y-2 text-sm">
     <div class="flex justify-between"><span>المجموع الفرعي</span><b id="sumSub">0 ج.م</b></div>
+    <div class="flex gap-2 pb-2"><input id="coupon" placeholder="كود الخصم" class="flex-1 border border-rose-100 rounded-full px-4 py-2.5"><button type="button" onclick="applyCoupon()" class="bg-[#3a272b] text-white font-bold px-5 rounded-full">تطبيق</button></div>
+    <p id="couponMsg" class="text-sm pb-1"></p>
     <div class="flex justify-between"><span>الشحن</span><b id="sumShip">0 ج.م</b></div>
+    <div id="discRow" class="flex justify-between text-emerald-600 hidden"><span>خصم الكود</span><b id="sumDisc">0 ج.م</b></div>
     <div class="flex justify-between text-lg font-bold"><span>الإجمالي</span><span id="sumTotal" class="text-[#9d4e5a]">0 ج.م</span></div>
     <p class="text-stone-500">شحن مجاني للطلبات فوق 500 ج.م</p>
    </div>
@@ -484,7 +487,8 @@ function changeQty(idx,d){cart[idx].qty+=d;if(cart[idx].qty<=0)cart.splice(idx,1
 function cartTotals(){
  const sub=cart.reduce((s,c)=>s+products.find(p=>p.id===c.id).sizes[c.size].price*c.qty,0);
  const ship=sub===0?0:(sub>500?0:60);
- return{sub,ship,total:sub+ship,count:cart.reduce((s,c)=>s+c.qty,0)};
+ const disc=window.couponApplied?Math.round(sub*0.2):0;
+ return{sub,ship,disc,total:sub-disc+ship,count:cart.reduce((s,c)=>s+c.qty,0)};
 }
 function updateBadges(){
  $('cartCount').textContent=cartTotals().count;
@@ -519,9 +523,11 @@ function renderCheckout(){
   :'<p class="text-stone-500">سلتك فارغة — <button class="text-[#9d4e5a] font-bold" onclick="go(\'shop\')">تصفحي المنتجات</button></p>';
  $('sumSub').textContent=money(t.sub);
  $('sumShip').textContent=t.ship===0&&t.sub>0?'مجاني':money(t.ship);
+ $('discRow').classList.toggle('hidden',!t.disc);$('sumDisc').textContent='-'+money(t.disc);
  $('sumTotal').textContent=money(t.total);
  if(user&&!$('coName').value)$('coName').value=user.name||'';
 }
+function applyCoupon(){const v=$('coupon').value.trim();if(v==='جمالك20'){window.couponApplied=true;$('couponMsg').textContent='تم تطبيق خصم 20%';$('couponMsg').className='text-sm pb-1 text-emerald-600 font-bold'}else{window.couponApplied=false;$('couponMsg').textContent='الكود غير صحيح';$('couponMsg').className='text-sm pb-1 text-red-500 font-bold'}renderCheckout();$('coupon').value=v}
 $('checkoutForm').onsubmit=e=>{
  e.preventDefault();
  if(!cart.length){toast('سلتك فارغة');return}
